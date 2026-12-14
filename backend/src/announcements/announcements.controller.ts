@@ -9,7 +9,6 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { SkipThrottle } from '@nestjs/throttler';
 import {
   ApiTags,
   ApiOperation,
@@ -31,7 +30,6 @@ export class AnnouncementsController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @SkipThrottle({ strict: true })
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: '[관리자] 공지사항 작성' })
   @ApiResponse({ status: 201, description: '공지사항 작성 성공' })
@@ -56,7 +54,6 @@ export class AnnouncementsController {
   @Get('admin/all')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @SkipThrottle({ strict: true })
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: '[관리자] 공지사항 전체 목록 조회 (비공개 포함)' })
   @ApiResponse({ status: 200, description: '공지사항 전체 목록' })
@@ -74,7 +71,6 @@ export class AnnouncementsController {
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @SkipThrottle({ strict: true })
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: '[관리자] 공지사항 수정' })
   @ApiResponse({ status: 200, description: '공지사항 수정 성공' })
@@ -88,7 +84,6 @@ export class AnnouncementsController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @SkipThrottle({ strict: true })
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: '[관리자] 공지사항 삭제' })
   @ApiResponse({ status: 200, description: '공지사항 삭제 성공' })
@@ -99,7 +94,6 @@ export class AnnouncementsController {
   @Patch(':id/pin')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @SkipThrottle({ strict: true })
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: '[관리자] 공지사항 고정 토글' })
   @ApiResponse({ status: 200, description: '고정 상태 변경' })
@@ -110,7 +104,6 @@ export class AnnouncementsController {
   @Patch(':id/publish')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @SkipThrottle({ strict: true })
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: '[관리자] 공지사항 공개 토글' })
   @ApiResponse({ status: 200, description: '공개 상태 변경' })

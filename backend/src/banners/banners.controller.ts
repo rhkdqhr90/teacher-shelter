@@ -9,7 +9,6 @@ import {
   UseGuards,
   Query,
 } from '@nestjs/common';
-import { SkipThrottle } from '@nestjs/throttler';
 import { BannersService } from './banners.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { UpdateBannerDto } from './dto/update-banner.dto';
@@ -46,7 +45,6 @@ export class BannersController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  @SkipThrottle({ strict: true })
   create(@Body() createBannerDto: CreateBannerDto) {
     return this.bannersService.create(createBannerDto);
   }
@@ -55,7 +53,6 @@ export class BannersController {
   @Get('admin/all')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  @SkipThrottle({ strict: true })
   findAll(@Query('type') type?: BannerType) {
     return this.bannersService.findAll(type);
   }
@@ -64,7 +61,6 @@ export class BannersController {
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  @SkipThrottle({ strict: true })
   findOne(@Param('id') id: string) {
     return this.bannersService.findOne(id);
   }
@@ -73,7 +69,6 @@ export class BannersController {
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  @SkipThrottle({ strict: true })
   update(@Param('id') id: string, @Body() updateBannerDto: UpdateBannerDto) {
     return this.bannersService.update(id, updateBannerDto);
   }
@@ -82,7 +77,6 @@ export class BannersController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  @SkipThrottle({ strict: true })
   remove(@Param('id') id: string) {
     return this.bannersService.remove(id);
   }
@@ -91,7 +85,6 @@ export class BannersController {
   @Patch(':id/toggle')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  @SkipThrottle({ strict: true })
   toggleActive(@Param('id') id: string) {
     return this.bannersService.toggleActive(id);
   }

@@ -53,24 +53,15 @@ import { CsrfMiddleware } from './common/middleware/csrf.middleware';
     RedisModule,
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
+      // ⚠️ 여기에 이름이 다른 제한을 추가하면 모든 라우트에 함께 적용됨.
+      // 라우트별로 더 엄격한 제한이 필요하면 컨트롤러에서
+      // @Throttle({ default: { ttl, limit } })로 덮어쓸 것.
       useFactory: (config: ConfigService) => [
         {
-          // 기본 Rate Limit: 분당 300회 (일반 읽기 API)
+          // 기본 Rate Limit: 라우트별 IP당 분당 300회
           name: 'default',
           ttl: (config.get<number>('throttle.ttl') || 60) * 1000,
           limit: config.get<number>('throttle.limit') || 300,
-        },
-        {
-          // 엄격한 Rate Limit: 15분당 30회 (로그인, 회원가입, 비밀번호 재설정 등)
-          name: 'strict',
-          ttl: 15 * 60 * 1000, // 15분
-          limit: 30,
-        },
-        {
-          // 중간 Rate Limit: 분당 60회 (게시글 작성, 댓글 작성 등 쓰기 작업)
-          name: 'medium',
-          ttl: 60 * 1000, // 1분
-          limit: 60,
         },
       ],
     }),

@@ -38,7 +38,7 @@ export class InquiriesController {
     description: '고객 문의를 접수합니다. 비회원도 가능합니다.',
   })
   @ApiResponse({ status: 201, description: '문의 접수 성공' })
-  @Throttle({ strict: { ttl: 900000, limit: 5 } }) // 15분에 5번 (스팸 방지)
+  @Throttle({ default: { ttl: 900000, limit: 5 } }) // 15분에 5번 (스팸 방지)
   async create(
     @Body() createInquiryDto: CreateInquiryDto,
     @Request() req: { user?: { sub: string } },
