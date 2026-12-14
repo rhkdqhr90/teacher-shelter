@@ -127,6 +127,9 @@ jobs:
             # Git pull
             git pull origin main
 
+            # 서버에서 따로 고친 파일이 있으면 git pull이 중단된다. nginx 설정은 따로 가져온다.
+            git checkout origin/main -- nginx/nginx.conf.template || exit 1
+
             # Login to GitHub Container Registry
             echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
@@ -142,14 +145,15 @@ jobs:
             # Cleanup old images
             docker image prune -f
 
-            # Health check (via docker compose)
-            sleep 10
-            docker compose exec -T backend wget -q --spider http://localhost:3000/api/health || exit 1
+            # Health check: 마이그레이션과 겹치면 부팅이 1분 넘게 걸리므로 최대 3분까지 재시도
+            for i in $(seq 1 36); do
+              docker compose exec -T backend wget -q --spider http://localhost:3000/api/health && break
+              if [ "$i" -eq 36 ]; then exit 1; fi
+              sleep 5
+            done
 
-            # nginx는 시작할 때만 nginx.conf.template을 렌더링하고, backend의 IP도 캐싱한다.
-            # reload로는 설정 변경이 반영되지 않으므로 매 배포마다 컨테이너를 재생성한다.
-            docker compose up -d --force-recreate --no-deps nginx
-            sleep 3
-            docker compose exec -T nginx nginx -t || exit 1
+            # nginx.conf는 컨테이너 시작 때만 template에서 만들어지므로 reload만으로는 바뀌지 않는다.
+            # 새 설정을 만들어 검사를 통과하면 교체하고 reload한다 (무중단, backend IP도 다시 조회).
+            docker compose exec -T nginx sh -c 'envsubst "\$DOMAIN" > /etc/nginx/nginx.conf.new && nginx -t -c /etc/nginx/nginx.conf.new && cp /etc/nginx/nginx.conf.new /etc/nginx/nginx.conf && nginx -s reload' < nginx/nginx.conf.template || exit 1
 
             echo "Backend deployment completed successfully!"
