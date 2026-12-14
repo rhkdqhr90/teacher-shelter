@@ -123,7 +123,12 @@ http {
         # Auth endpoints - NestJS @Throttle에서 rate limit 처리
         # 별도 location 블록 제거 - 일반 API endpoint와 동일하게 처리
 
-        # Static uploads
+        # 로그인·권한 확인이 필요한 파일은 직접 서빙하지 않음 (다운로드는 /api 로만)
+        location ~ ^/uploads/(material|resume|verification)/ {
+            return 404;
+        }
+
+        # Static uploads (공개 이미지: profile, post, banner)
         location /uploads/ {
             alias /app/uploads/;
             expires 30d;
