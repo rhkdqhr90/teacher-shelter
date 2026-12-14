@@ -107,6 +107,17 @@ enum TherapyTag {
   MUSIC         // 음악치료
 }
 
+// 수업자료(자료실) 유형
+enum MaterialType {
+  IEP           // 개별화교육계획(IEP) 서식
+  WORKSHEET     // 활동지·학습지
+  COUNSEL       // 학부모 상담·소통 양식
+  EVENT         // 행사·공문·계획서
+  LESSON_PLAN   // 지도안·교수학습 자료
+  ASSESSMENT    // 평가·체크리스트
+  OTHER         // 기타
+}
+
 // 지원 상태
 enum ApplicationStatus {
   PENDING       // 검토 대기
@@ -255,6 +266,9 @@ model Post {
   // 첨부파일 (수업자료 등)
   attachments       PostAttachment[]
 
+  // 수업자료 유형 (CLASS_MATERIAL 전용, nullable)
+  materialType      MaterialType?
+
   authorId    String?
   author      User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
@@ -282,6 +296,7 @@ model Post {
   @@index([jobSubCategory])
   @@index([region])
   @@index([therapyTags])
+  @@index([materialType])
   @@map("posts")
 }
 

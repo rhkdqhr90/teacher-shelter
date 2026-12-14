@@ -26,6 +26,7 @@ import {
   SalaryType,
   EmploymentType,
   TherapyTag,
+  MaterialType,
 } from '@prisma/client';
 import {
   sanitizeTitle,
@@ -173,6 +174,12 @@ export class CreatePostDto {
   @ValidateIf((o) => o.category === PostCategory.JOB_POSTING)
   therapyTags?: TherapyTag[];
 
+  // === 수업자료 유형 (수업자료 전용) ===
+  @IsEnum(MaterialType)
+  @IsOptional()
+  @ValidateIf((o) => o.category === PostCategory.CLASS_MATERIAL)
+  materialType?: MaterialType;
+
   // === 첨부파일 (수업자료 전용) ===
   @IsArray()
   @ValidateNested({ each: true })
@@ -187,7 +194,7 @@ export class CreatePostDto {
 export class AttachmentInputDto {
   @IsString()
   @Matches(
-    /^\/uploads\/material\/[a-zA-Z0-9_-]+\.(pdf|doc|docx|ppt|pptx|xls|xlsx|hwp)$/i,
+    /^\/uploads\/material\/[a-zA-Z0-9_-]+\.(pdf|doc|docx|ppt|pptx|xls|xlsx|hwp|hwpx)$/i,
     {
       message: '유효하지 않은 파일 경로입니다',
     },
@@ -200,7 +207,7 @@ export class AttachmentInputDto {
 
   @IsNumber()
   @Min(1)
-  @Max(20 * 1024 * 1024) // 20MB
+  @Max(10 * 1000 * 1000) // 10MB
   fileSize: number;
 
   @IsString()

@@ -28,6 +28,8 @@ import {
   TherapyTag,
   THERAPY_TAG_LABELS,
   AttachmentInput,
+  MaterialType,
+  MATERIAL_TYPE_LABELS,
 } from '../types';
 
 // 카테고리 그룹 설정 (게시글 작성 폼용)
@@ -105,6 +107,9 @@ export function PostForm({ mode = 'create', postId, defaultCategory }: PostFormP
   // 치료/교육 분야 태그
   const [therapyTags, setTherapyTags] = useState<TherapyTag[]>([]);
 
+  // 수업자료 유형
+  const [materialType, setMaterialType] = useState<MaterialType | ''>('');
+
   // 수업자료 첨부파일
   const [attachments, setAttachments] = useState<AttachmentInput[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -125,9 +130,9 @@ export function PostForm({ mode = 'create', postId, defaultCategory }: PostFormP
   const isClassMaterial = category === PostCategory.CLASS_MATERIAL;
 
   // 허용 파일 형식 (수업자료)
-  const MATERIAL_ACCEPT = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.hwp';
+  const MATERIAL_ACCEPT = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.hwp,.hwpx';
   const MAX_ATTACHMENTS = 5;
-  const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
+  const MAX_FILE_SIZE = 10 * 1000 * 1000; // 10MB
 
   // 파일 업로드 핸들러
   const handleMaterialUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -150,7 +155,7 @@ export function PostForm({ mode = 'create', postId, defaultCategory }: PostFormP
       for (const file of filesToUpload) {
         // 파일 크기 검증
         if (file.size > MAX_FILE_SIZE) {
-          setError(`${file.name}: 파일 크기가 20MB를 초과합니다.`);
+          setError(`${file.name}: 파일 크기가 10MB를 초과합니다.`);
           continue;
         }
 
@@ -216,6 +221,7 @@ export function PostForm({ mode = 'create', postId, defaultCategory }: PostFormP
       if (existingPost.detailAddress) setDetailAddress(existingPost.detailAddress);
       // 치료/교육 분야 태그
       if (existingPost.therapyTags) setTherapyTags(existingPost.therapyTags);
+      if (existingPost.materialType) setMaterialType(existingPost.materialType);
       // 첨부파일 로드
       if (existingPost.attachments && existingPost.attachments.length > 0) {
         setAttachments(
@@ -293,8 +299,12 @@ export function PostForm({ mode = 'create', postId, defaultCategory }: PostFormP
     }
 
     // 수업자료일 경우 첨부파일 추가
-    if (category === PostCategory.CLASS_MATERIAL && attachments.length > 0) {
+    // 수정 모드에서는 빈 배열도 보내야 첨부파일을 모두 삭제할 수 있음
+    if (category === PostCategory.CLASS_MATERIAL && (mode === 'edit' || attachments.length > 0)) {
       formData.attachments = attachments;
+    }
+    if (category === PostCategory.CLASS_MATERIAL && materialType) {
+      formData.materialType = materialType;
     }
 
     try {
@@ -771,6 +781,28 @@ export function PostForm({ mode = 'create', postId, defaultCategory }: PostFormP
         />
       </div>
 
+      {/* 수업자료 유형 */}
+      {isClassMaterial && (
+        <div className="space-y-2">
+          <label htmlFor="materialType" className="block text-sm font-medium text-foreground">
+            자료 유형
+          </label>
+          <select
+            id="materialType"
+            value={materialType}
+            onChange={(e) => setMaterialType(e.target.value as MaterialType | '')}
+            className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm"
+          >
+            <option value="">자료 유형 선택 (선택사항)</option>
+            {Object.entries(MATERIAL_TYPE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {/* 수업자료 첨부파일 */}
       {isClassMaterial && (
         <div className="space-y-4 p-4 bg-muted/30 rounded-lg border border-border">
@@ -778,7 +810,7 @@ export function PostForm({ mode = 'create', postId, defaultCategory }: PostFormP
             <h3 className="font-medium text-sm text-foreground">
               첨부파일{' '}
               <span className="text-xs text-muted-foreground font-normal">
-                (PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, HWP / 최대 20MB, {MAX_ATTACHMENTS}개)
+                (PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, HWP, HWPX / 최대 10MB, {MAX_ATTACHMENTS}개)
               </span>
             </h3>
             <span className="text-xs text-muted-foreground">

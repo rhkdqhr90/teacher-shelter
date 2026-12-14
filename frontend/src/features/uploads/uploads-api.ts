@@ -69,7 +69,7 @@ export const uploadsApi = {
   },
 
   /**
-   * 수업자료 파일 업로드 (PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, HWP - 20MB 제한)
+   * 수업자료 파일 업로드 (PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, HWP, HWPX - 10MB 제한)
    */
   async uploadMaterial(file: File): Promise<FileUploadResponse> {
     const formData = new FormData();

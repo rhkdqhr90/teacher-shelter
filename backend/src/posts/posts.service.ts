@@ -114,6 +114,8 @@ export class PostsService {
       jobSubCategory,
       region,
       isRecruiting,
+      materialType,
+      hasAttachment,
     } = pagination;
     const skip = (page - 1) * limit;
 
@@ -141,6 +143,14 @@ export class PostsService {
         { title: { contains: search, mode: 'insensitive' } },
         { content: { contains: search, mode: 'insensitive' } },
       ];
+    }
+
+    // 자료실 필터
+    if (materialType) {
+      where.materialType = materialType;
+    }
+    if (hasAttachment) {
+      where.attachments = { some: {} };
     }
 
     // 구인공고 필터
@@ -179,6 +189,8 @@ export class PostsService {
               isVerified: true,
             },
           },
+          // 자료실 목록에서 파일 형식/다운로드 수를 보여주기 위해 포함
+          attachments: true,
         },
       }),
       this.prisma.post.count({ where }),

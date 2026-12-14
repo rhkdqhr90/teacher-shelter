@@ -125,13 +125,13 @@ export class UploadsController {
 
   /**
    * 수업자료 파일 업로드 (게시글 첨부용)
-   * 지원 형식: PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, HWP
-   * 최대 크기: 20MB
+   * 지원 형식: PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, HWP, HWPX
+   * 최대 크기: 10MB
    */
   @Post('material')
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 20 * 1024 * 1024 }, // 20MB
+      limits: { fileSize: 10 * 1000 * 1000 }, // 10MB
     }),
   )
   async uploadMaterial(

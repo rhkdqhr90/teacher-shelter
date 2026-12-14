@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { X, FileText, MessageSquare, Lightbulb, Megaphone, Scale, Settings, Laugh, Briefcase, BookOpen, Award, Calendar, Users, Baby, Heart, School, Bell, HelpCircle, Mail } from 'lucide-react';
+import { X, FileText, MessageSquare, Lightbulb, Megaphone, Scale, Settings, Laugh, Briefcase, BookOpen, Award, Calendar, Users, Baby, Heart, School, Bell, HelpCircle, Mail, FolderOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/stores/app-store';
 
@@ -26,6 +26,7 @@ const categories: CategoryItem[] = [
   { href: '#', icon: null, label: '정보공유', isSection: true },
   { href: '/posts?category=INFO', icon: <Megaphone className="h-5 w-5" />, label: '정보공유', category: 'INFO' },
   { href: '/posts?category=KNOWHOW', icon: <Lightbulb className="h-5 w-5" />, label: '노하우', category: 'KNOWHOW' },
+  { href: '/materials', icon: <FolderOpen className="h-5 w-5" />, label: '자료실' },
   { href: '/posts?category=CLASS_MATERIAL', icon: <BookOpen className="h-5 w-5" />, label: '수업자료', category: 'CLASS_MATERIAL' },
   { href: '/posts?category=CERTIFICATION', icon: <Award className="h-5 w-5" />, label: '자격증', category: 'CERTIFICATION' },
   // 교직생활

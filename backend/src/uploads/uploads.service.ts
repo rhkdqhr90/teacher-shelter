@@ -12,6 +12,20 @@ import {
   isEncryptionEnabled,
 } from '../common/utils/file-encryption.util';
 
+const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46]; // %PDF
+const OLE_MAGIC = [0xd0, 0xcf, 0x11, 0xe0]; // DOC, PPT, XLS, HWP
+const ZIP_MAGIC = [0x50, 0x4b, 0x03, 0x04]; // DOCX, PPTX, XLSX, HWPX
+
+/**
+ * multer는 multipart 파일명을 latin1로 읽으므로 UTF-8(한글)로 되돌린다.
+ */
+function decodeFileName(name: string): string {
+  // latin1 범위를 벗어난 문자가 있으면 이미 올바르게 디코딩된 이름
+  if ([...name].some((ch) => ch.charCodeAt(0) > 0xff)) return name;
+  const decoded = Buffer.from(name, 'latin1').toString('utf8');
+  return decoded.includes('\ufffd') ? name : decoded;
+}
+
 export type UploadType =
   | 'profile'
   | 'post'
@@ -106,28 +120,35 @@ export class UploadsService {
   private readonly resumeExtensions = ['.pdf', '.doc', '.docx'];
 
   // 수업자료 파일 설정 (문서 파일만)
-  private readonly materialMaxFileSize = 20 * 1024 * 1024; // 20MB
-  private readonly materialMimeTypes = [
-    'application/pdf',
-    'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.ms-powerpoint',
-    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    'application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/x-hwp',
-    'application/haansofthwp',
-  ];
-  private readonly materialExtensions = [
-    '.pdf',
-    '.doc',
-    '.docx',
-    '.ppt',
-    '.pptx',
-    '.xls',
-    '.xlsx',
-    '.hwp',
-  ];
+  private readonly materialMaxFileSize = 10 * 1000 * 1000; // 10MB (nginx 업로드 한도 10m보다 작게)
+  // 브라우저가 보내는 MIME 타입은 OS마다 달라(특히 HWP/HWPX) 신뢰하지 않고,
+  // 확장자로 정한 뒤 파일 시그니처로 검증한다.
+  private readonly materialFormats: Record<
+    string,
+    { mimeType: string; magic: number[] }
+  > = {
+    '.pdf': { mimeType: 'application/pdf', magic: PDF_MAGIC },
+    '.doc': { mimeType: 'application/msword', magic: OLE_MAGIC },
+    '.ppt': { mimeType: 'application/vnd.ms-powerpoint', magic: OLE_MAGIC },
+    '.xls': { mimeType: 'application/vnd.ms-excel', magic: OLE_MAGIC },
+    '.hwp': { mimeType: 'application/x-hwp', magic: OLE_MAGIC },
+    '.hwpx': { mimeType: 'application/haansofthwp', magic: ZIP_MAGIC },
+    '.docx': {
+      mimeType:
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      magic: ZIP_MAGIC,
+    },
+    '.pptx': {
+      mimeType:
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      magic: ZIP_MAGIC,
+    },
+    '.xlsx': {
+      mimeType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      magic: ZIP_MAGIC,
+    },
+  };
 
   // 이미지 파일 매직 넘버 (파일 시그니처)
   private readonly imageMagicNumbers: { type: string; bytes: number[] }[] = [
@@ -148,17 +169,6 @@ export class UploadsService {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       bytes: [0x50, 0x4b, 0x03, 0x04],
     }, // ZIP (DOCX는 ZIP 기반)
-  ];
-
-  // 수업자료 파일 매직 넘버 (PPT, PPTX, XLS, XLSX, HWP 추가)
-  private readonly materialMagicNumbers: { type: string; bytes: number[] }[] = [
-    { type: 'application/pdf', bytes: [0x25, 0x50, 0x44, 0x46] }, // %PDF
-    { type: 'application/msword', bytes: [0xd0, 0xcf, 0x11, 0xe0] }, // OLE (DOC, PPT, XLS)
-    { type: 'application/vnd.ms-powerpoint', bytes: [0xd0, 0xcf, 0x11, 0xe0] }, // PPT (OLE)
-    { type: 'application/vnd.ms-excel', bytes: [0xd0, 0xcf, 0x11, 0xe0] }, // XLS (OLE)
-    { type: 'zip-based', bytes: [0x50, 0x4b, 0x03, 0x04] }, // ZIP 기반 (DOCX, PPTX, XLSX)
-    { type: 'application/x-hwp', bytes: [0xd0, 0xcf, 0x11, 0xe0] }, // HWP (OLE 기반)
-    { type: 'application/haansofthwp', bytes: [0xd0, 0xcf, 0x11, 0xe0] }, // HWP alternative
   ];
 
   constructor(
@@ -609,7 +619,7 @@ export class UploadsService {
 
     return {
       fileUrl: `/uploads/verification/${filename}`,
-      originalFileName: file.originalname,
+      originalFileName: decodeFileName(file.originalname),
       fileType: file.mimetype,
       fileSize: file.size,
       isEncrypted: shouldEncrypt,
@@ -735,7 +745,7 @@ export class UploadsService {
 
     return {
       fileUrl: `/uploads/resume/${filename}`,
-      fileName: file.originalname,
+      fileName: decodeFileName(file.originalname),
       fileSize: file.size,
       mimeType: file.mimetype,
     };
@@ -771,81 +781,32 @@ export class UploadsService {
   // ========================================
 
   /**
-   * 수업자료 파일 매직 넘버 검증
+   * 수업자료 파일 검증. 통과하면 저장에 쓸 MIME 타입을 반환
    */
-  private validateMaterialMagicNumber(
-    buffer: Buffer,
-    mimetype: string,
-  ): boolean {
-    if (!buffer || buffer.length < 4) {
-      return false;
-    }
-
-    // PDF 검증
-    if (mimetype === 'application/pdf') {
-      const pdfMagic = [0x25, 0x50, 0x44, 0x46]; // %PDF
-      return pdfMagic.every((byte, i) => buffer[i] === byte);
-    }
-
-    // OLE 기반 파일 검증 (DOC, PPT, XLS, HWP)
-    const oleMimeTypes = [
-      'application/msword',
-      'application/vnd.ms-powerpoint',
-      'application/vnd.ms-excel',
-      'application/x-hwp',
-      'application/haansofthwp',
-    ];
-    if (oleMimeTypes.includes(mimetype)) {
-      const oleMagic = [0xd0, 0xcf, 0x11, 0xe0];
-      return oleMagic.every((byte, i) => buffer[i] === byte);
-    }
-
-    // ZIP 기반 파일 검증 (DOCX, PPTX, XLSX)
-    const zipMimeTypes = [
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    ];
-    if (zipMimeTypes.includes(mimetype)) {
-      const zipMagic = [0x50, 0x4b, 0x03, 0x04]; // PK
-      return zipMagic.every((byte, i) => buffer[i] === byte);
-    }
-
-    return false;
-  }
-
-  /**
-   * 수업자료 파일 검증
-   */
-  validateMaterialFile(file: Express.Multer.File) {
+  validateMaterialFile(file: Express.Multer.File): string {
     if (!file) {
       throw new BadRequestException('파일이 없습니다');
     }
 
     if (file.size > this.materialMaxFileSize) {
-      throw new BadRequestException('파일 크기는 20MB를 초과할 수 없습니다');
+      throw new BadRequestException('파일 크기는 10MB를 초과할 수 없습니다');
     }
 
     const ext = path.extname(file.originalname).toLowerCase();
-
-    if (!this.materialMimeTypes.includes(file.mimetype)) {
+    const format = this.materialFormats[ext];
+    if (!format) {
       throw new BadRequestException(
-        '허용되지 않는 파일 형식입니다. (PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, HWP만 허용)',
+        '허용되지 않는 파일 형식입니다. (PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, HWP, HWPX만 허용)',
       );
     }
 
-    if (!this.materialExtensions.includes(ext)) {
-      throw new BadRequestException(
-        '허용되지 않는 파일 확장자입니다. (pdf, doc, docx, ppt, pptx, xls, xlsx, hwp만 허용)',
-      );
-    }
-
-    // 매직 넘버 검증
-    if (!this.validateMaterialMagicNumber(file.buffer, file.mimetype)) {
+    if (!format.magic.every((byte, i) => file.buffer[i] === byte)) {
       throw new BadRequestException(
         '유효하지 않은 문서 파일입니다. 파일이 손상되었거나 위조되었을 수 있습니다.',
       );
     }
+
+    return format.mimeType;
   }
 
   /**
@@ -860,7 +821,7 @@ export class UploadsService {
     fileSize: number;
     mimeType: string;
   }> {
-    this.validateMaterialFile(file);
+    const mimeType = this.validateMaterialFile(file);
 
     // userId 검증 (Path Traversal 방지)
     if (!userId || !/^[a-zA-Z0-9_-]+$/.test(userId)) {
@@ -889,9 +850,9 @@ export class UploadsService {
 
     return {
       fileUrl: `/uploads/material/${filename}`,
-      fileName: file.originalname,
+      fileName: decodeFileName(file.originalname),
       fileSize: file.size,
-      mimeType: file.mimetype,
+      mimeType,
     };
   }
 

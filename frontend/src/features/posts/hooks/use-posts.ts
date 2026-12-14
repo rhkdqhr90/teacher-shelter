@@ -8,6 +8,7 @@ import {
   type JobSubCategory,
   type Region,
   type TherapyTag,
+  type MaterialType,
   COMMUNITY_CATEGORIES,
   INFO_CATEGORIES,
   TEACHING_LIFE_CATEGORIES,
@@ -28,6 +29,9 @@ interface UsePostsOptions {
   region?: Region;
   isRecruiting?: boolean;
   therapyTags?: TherapyTag[];
+  // 자료실 필터
+  materialType?: MaterialType;
+  hasAttachment?: boolean;
 }
 
 export function usePosts(options: UsePostsOptions = {}) {

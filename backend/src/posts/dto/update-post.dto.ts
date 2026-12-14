@@ -23,6 +23,7 @@ import {
   SalaryType,
   EmploymentType,
   TherapyTag,
+  MaterialType,
 } from '@prisma/client';
 import {
   sanitizeTitle,
@@ -175,6 +176,12 @@ export class UpdatePostDto {
   @IsOptional()
   @ValidateIf((o) => o.category === PostCategory.JOB_POSTING)
   therapyTags?: TherapyTag[];
+
+  // === 수업자료 유형 (수업자료 전용) ===
+  @IsEnum(MaterialType)
+  @IsOptional()
+  @ValidateIf((o) => o.category === PostCategory.CLASS_MATERIAL)
+  materialType?: MaterialType;
 
   // === 첨부파일 (수업자료 전용) ===
   @IsArray()

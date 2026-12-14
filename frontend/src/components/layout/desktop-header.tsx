@@ -27,6 +27,7 @@ const dropdownMenus = {
     items: [
       { href: '/posts?category=INFO', label: '정보공유', category: 'INFO' },
       { href: '/posts?category=KNOWHOW', label: '노하우', category: 'KNOWHOW' },
+      { href: '/materials', label: '자료실' },
       { href: '/posts?category=CLASS_MATERIAL', label: '수업자료', category: 'CLASS_MATERIAL' },
       { href: '/posts?category=CERTIFICATION', label: '자격증', category: 'CERTIFICATION' },
     ],

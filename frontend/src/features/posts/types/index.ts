@@ -175,6 +175,27 @@ export const THERAPY_TAG_LABELS: Record<TherapyTag, string> = {
   [TherapyTag.MUSIC]: '음악치료',
 };
 
+// 수업자료(자료실) 유형
+export enum MaterialType {
+  IEP = 'IEP',
+  WORKSHEET = 'WORKSHEET',
+  COUNSEL = 'COUNSEL',
+  EVENT = 'EVENT',
+  LESSON_PLAN = 'LESSON_PLAN',
+  ASSESSMENT = 'ASSESSMENT',
+  OTHER = 'OTHER',
+}
+
+export const MATERIAL_TYPE_LABELS: Record<MaterialType, string> = {
+  [MaterialType.IEP]: 'IEP·개별화교육 서식',
+  [MaterialType.WORKSHEET]: '활동지·학습지',
+  [MaterialType.COUNSEL]: '학부모 상담 양식',
+  [MaterialType.EVENT]: '행사·공문·계획서',
+  [MaterialType.LESSON_PLAN]: '지도안·수업자료',
+  [MaterialType.ASSESSMENT]: '평가·체크리스트',
+  [MaterialType.OTHER]: '기타',
+};
+
 // 첨부파일 타입
 export interface PostAttachment {
   id: string;
@@ -235,6 +256,8 @@ export interface Post {
   therapyTags?: TherapyTag[];
   // 첨부파일 (수업자료 등)
   attachments?: PostAttachment[];
+  // 수업자료 유형
+  materialType?: MaterialType | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -246,11 +269,11 @@ const attachmentInputSchema = z.object({
   fileUrl: z
     .string()
     .regex(
-      /^\/uploads\/material\/[a-zA-Z0-9_-]+\.(pdf|doc|docx|ppt|pptx|xls|xlsx|hwp)$/i,
+      /^\/uploads\/material\/[a-zA-Z0-9_-]+\.(pdf|doc|docx|ppt|pptx|xls|xlsx|hwp|hwpx)$/i,
       '유효하지 않은 파일 경로입니다'
     ),
   fileName: z.string().max(255),
-  fileSize: z.number().min(1).max(20 * 1024 * 1024), // 20MB
+  fileSize: z.number().min(1).max(10 * 1000 * 1000), // 10MB
   mimeType: z.string(),
 });
 
@@ -284,6 +307,8 @@ export const createPostSchema = z.object({
   therapyTags: z.array(z.nativeEnum(TherapyTag)).max(8).optional(),
   // 첨부파일 (수업자료 전용)
   attachments: z.array(attachmentInputSchema).max(5).optional(),
+  // 수업자료 유형 (수업자료 전용)
+  materialType: z.nativeEnum(MaterialType).optional(),
 });
 
 // 수정용 스키마 - isAnonymous 제외 (백엔드 UpdatePostDto와 일치)

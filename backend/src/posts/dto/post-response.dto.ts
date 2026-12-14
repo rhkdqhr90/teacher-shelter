@@ -7,6 +7,7 @@ import {
   EmploymentType,
   TherapyTag,
   PostAttachment,
+  MaterialType,
 } from '@prisma/client';
 
 export class PostResponseDto {
@@ -55,6 +56,9 @@ export class PostResponseDto {
 
   // 치료/교육 분야 태그
   therapyTags: TherapyTag[];
+
+  // 수업자료 유형
+  materialType: MaterialType | null;
 
   // 첨부파일 (수업자료 등)
   attachments: PostAttachmentDto[];
@@ -106,6 +110,7 @@ export class PostResponseDto {
 
     // 치료/교육 분야 태그
     this.therapyTags = post.therapyTags || [];
+    this.materialType = post.materialType ?? null;
 
     // 익명 게시글이면 작성자 정보 숨김
     if (post.isAnonymous || !post.author) {

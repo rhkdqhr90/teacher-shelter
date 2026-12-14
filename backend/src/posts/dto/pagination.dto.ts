@@ -15,6 +15,7 @@ import {
   JobSubCategory,
   Region,
   TherapyTag,
+  MaterialType,
 } from '@prisma/client';
 
 export class PaginationDto {
@@ -62,6 +63,17 @@ export class PaginationDto {
   @IsBoolean()
   @IsOptional()
   isRecruiting?: boolean;
+
+  // === 자료실 필터 ===
+  @IsEnum(MaterialType)
+  @IsOptional()
+  materialType?: MaterialType;
+
+  // 첨부파일이 있는 글만 조회
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  @IsOptional()
+  hasAttachment?: boolean;
 
   // 치료/교육 분야 태그 필터 (쉼표로 구분된 문자열 → 배열)
   @Transform(({ value }) => {

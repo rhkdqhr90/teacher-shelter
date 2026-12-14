@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { FileText, MessageSquare, Lightbulb, Megaphone, Scale, Flame, ChevronLeft, ChevronRight, ChevronDown, PenSquare, MessageCircle, Heart, Laugh, Briefcase, BookOpen, Award, Calendar, Users, Baby, School, Bell, HelpCircle, Mail } from 'lucide-react';
+import { FileText, MessageSquare, Lightbulb, Megaphone, Scale, Flame, ChevronLeft, ChevronRight, ChevronDown, PenSquare, MessageCircle, Heart, Laugh, Briefcase, BookOpen, Award, Calendar, Users, Baby, School, Bell, HelpCircle, Mail, FolderOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsAuthenticated } from '@/stores/auth-store';
 import { useHotPosts } from '@/features/posts/hooks/use-posts';
@@ -39,6 +39,7 @@ const categorySections: CategorySection[] = [
     items: [
       { href: '/posts?category=INFO', icon: <Megaphone className="h-3.5 w-3.5" />, label: '정보공유', category: 'INFO' },
       { href: '/posts?category=KNOWHOW', icon: <Lightbulb className="h-3.5 w-3.5" />, label: '노하우', category: 'KNOWHOW' },
+      { href: '/materials', icon: <FolderOpen className="h-3.5 w-3.5" />, label: '자료실' },
       { href: '/posts?category=CLASS_MATERIAL', icon: <BookOpen className="h-3.5 w-3.5" />, label: '수업자료', category: 'CLASS_MATERIAL' },
       { href: '/posts?category=CERTIFICATION', icon: <Award className="h-3.5 w-3.5" />, label: '자격증', category: 'CERTIFICATION' },
     ],

@@ -1,5 +1,5 @@
 import { api } from '@/lib/api-client';
-import type { Post, PostsResponse, CreatePostInput, UpdatePostInput, PostCategory, JobSubCategory, Region, TherapyTag } from '../types';
+import type { Post, PostsResponse, CreatePostInput, UpdatePostInput, PostCategory, JobSubCategory, Region, TherapyTag, MaterialType } from '../types';
 
 interface GetPostsParams {
   page?: number;
@@ -13,6 +13,9 @@ interface GetPostsParams {
   region?: Region;
   isRecruiting?: boolean;
   therapyTags?: TherapyTag[];
+  // 자료실 필터
+  materialType?: MaterialType;
+  hasAttachment?: boolean;
 }
 
 export const postsApi = {
@@ -29,6 +32,8 @@ export const postsApi = {
       region,
       isRecruiting,
       therapyTags,
+      materialType,
+      hasAttachment,
     } = params;
 
     const queryParams = new URLSearchParams({
@@ -45,6 +50,9 @@ export const postsApi = {
     if (region) queryParams.append('region', region);
     if (isRecruiting !== undefined) queryParams.append('isRecruiting', String(isRecruiting));
     if (therapyTags && therapyTags.length > 0) queryParams.append('therapyTags', therapyTags.join(','));
+
+    if (materialType) queryParams.append('materialType', materialType);
+    if (hasAttachment) queryParams.append('hasAttachment', 'true');
 
     const response = await api.get<PostsResponse>(`/posts?${queryParams}`);
     return response.data;

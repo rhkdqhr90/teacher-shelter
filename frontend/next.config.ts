@@ -6,6 +6,9 @@ const withNextIntl = createNextIntlPlugin('./src/config/i18n/request.ts');
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  // jsdom은 런타임에 자체 파일(default-stylesheet.css)을 읽으므로 번들에 넣으면
+  // 게시글 상세의 서버 렌더링이 실패함
+  serverExternalPackages: ['isomorphic-dompurify', 'jsdom'],
   eslint: {
     ignoreDuringBuilds: true,
   },
