@@ -113,6 +113,8 @@ services:
       dockerfile: Dockerfile
     container_name: teacher-shelter-api
     restart: always
+    # node가 PID 1이면 종료 신호를 제대로 처리하지 못해 교체가 늦어진다
+    init: true
     expose:
       - '3000'
     environment:

@@ -132,18 +132,20 @@ jobs:
             echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
             # Pull new image
-            docker compose pull backend
+            docker compose pull backend || exit 1
 
-            # Restart backend with zero-downtime
-            docker compose up -d --no-deps backend
+            # 기존 백엔드가 응답하는 동안 새 이미지로 마이그레이션을 끝낸다. 실패하면 교체하지 않는다.
+            # (새 백엔드 부팅과 동시에 돌리면 1코어 서버에서 부팅이 1분 넘게 걸린다)
+            docker rm -f teacher-shelter-migrate >/dev/null 2>&1 || true
+            docker compose run --rm --no-deps -T --name teacher-shelter-migrate backend node_modules/.bin/prisma migrate deploy </dev/null || exit 1
 
-            # Run database migrations
-            docker compose exec -T backend npx prisma migrate deploy
+            # 백엔드 교체 (부팅하는 동안은 응답하지 못한다)
+            docker compose up -d --no-deps backend || exit 1
 
             # Cleanup old images
             docker image prune -f
 
-            # Health check: 마이그레이션과 겹치면 부팅이 1분 넘게 걸리므로 최대 3분까지 재시도
+            # Health check: 서버가 느리므로 부팅을 최대 3분까지 기다린다
             for i in $(seq 1 36); do
               docker compose exec -T backend wget -q --spider http://localhost:3000/api/health && break
               if [ "$i" -eq 36 ]; then exit 1; fi
