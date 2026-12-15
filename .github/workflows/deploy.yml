@@ -125,10 +125,8 @@ jobs:
             cd /app
 
             # Git pull
-            git pull origin main
-
-            # 서버에서 따로 고친 파일이 있으면 git pull이 중단된다. nginx 설정은 따로 가져온다.
-            git checkout origin/main -- nginx/nginx.conf.template || exit 1
+            # 서버에서 파일을 직접 고치면 pull이 중단된다. 조용히 넘어가지 않고 배포를 실패시킨다.
+            git pull --ff-only origin main || exit 1
 
             # Login to GitHub Container Registry
             echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin

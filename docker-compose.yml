@@ -107,6 +107,7 @@ services:
   # Backend API (NestJS)
   # ========================================
   backend:
+    image: ghcr.io/rhkdqhr90/teacher-shelter/backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
