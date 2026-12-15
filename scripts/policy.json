@@ -1,0 +1,42 @@
+{
+  "publicRoutes": [
+    "AnnouncementsController.findAll GET /announcements",
+    "AnnouncementsController.findOne GET /announcements/:id",
+    "AnswersController.findAll GET /posts/:postId/answers",
+    "AppController.getHello GET /",
+    "AppController.healthCheck GET /health",
+    "AuthController.exchangeOAuthCode POST /auth/oauth/exchange",
+    "AuthController.forgotPassword POST /auth/forgot-password",
+    "AuthController.login POST /auth/login",
+    "AuthController.logout POST /auth/logout",
+    "AuthController.register POST /auth/register",
+    "AuthController.resetPassword POST /auth/reset-password",
+    "BannersController.findActivePromo GET /banners/promo",
+    "BannersController.findActiveSidebar GET /banners/sidebar",
+    "CommentsController.findAllByPost GET /posts/:postId/comments",
+    "InquiriesController.create POST /inquiries",
+    "PostsController.findAll GET /posts",
+    "PostsController.findOne GET /posts/:id",
+    "PostsController.getCategoryPreviews GET /posts/category-previews",
+    "PostsController.getHotPosts GET /posts/hot"
+  ],
+  "stringsWithoutLimitDecorator": [
+    "backend/src/admin/dto/bulk-delete-posts.dto.ts:BulkDeletePostsDto.ids",
+    "backend/src/admin/dto/create-auto-content.dto.ts:CreateAutoContentDto.content",
+    "backend/src/admin/dto/create-auto-content.dto.ts:CreateAutoContentDto.sourceName",
+    "backend/src/admin/dto/create-auto-content.dto.ts:CreateAutoContentDto.sourceUrl",
+    "backend/src/applications/dto/create-application.dto.ts:CreateApplicationDto.postId",
+    "backend/src/auth/dto/reset-password.dto.ts:ResetPasswordDto.token",
+    "backend/src/auth/dto/verify-email.dto.ts:VerifyEmailDto.code",
+    "backend/src/banners/dto/create-banner.dto.ts:CreateBannerDto.bgColor",
+    "backend/src/banners/dto/create-banner.dto.ts:CreateBannerDto.textColor",
+    "backend/src/posts/dto/create-post.dto.ts:AttachmentInputDto.fileUrl",
+    "backend/src/posts/dto/create-post.dto.ts:AttachmentInputDto.mimeType",
+    "backend/src/reports/dto/create-report.dto.ts:CreateReportDto.targetCommentId",
+    "backend/src/reports/dto/create-report.dto.ts:CreateReportDto.targetPostId",
+    "backend/src/reports/dto/create-report.dto.ts:CreateReportDto.targetUserId",
+    "backend/src/users/dto/change-password.dto.ts:ChangePasswordDto.currentPassword",
+    "backend/src/users/dto/delete-account.dto.ts:DeleteAccountDto.password",
+    "backend/src/users/dto/update-user.dto.ts:UpdateUserDto.currentPassword"
+  ]
+}

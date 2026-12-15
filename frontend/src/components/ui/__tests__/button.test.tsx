@@ -23,7 +23,9 @@ describe('Button', () => {
 
   it('shows loading state', () => {
     render(<Button isLoading>Submit</Button>);
-    expect(screen.getByText(/loading/i)).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: '처리 중...' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
   });
 
   it('disables button when disabled prop is true', () => {

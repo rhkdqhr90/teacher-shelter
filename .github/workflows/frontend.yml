@@ -1,0 +1,44 @@
+name: Check Frontend
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'scripts/**'
+      - '.github/workflows/frontend.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'scripts/**'
+      - '.github/workflows/frontend.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Playwright 1.58.2는 Ubuntu 26.04용 Chromium을 제공하지 않는다.
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - run: pnpm install --frozen-lockfile
+      - run: bash scripts/verify.sh frontend
+        working-directory: .
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: bash scripts/verify.sh browser
+        working-directory: .
+        env:
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3131
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:3131/api
+          AUTH_SECRET: ci-only-placeholder-never-used-in-production

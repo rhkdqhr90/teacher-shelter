@@ -1,0 +1,3 @@
+interface:
+  display_name: "교사쉼터 프론트엔드"
+  short_description: "Next.js 화면의 API 연동과 로그인 상태, 캐시 갱신을 검토합니다."

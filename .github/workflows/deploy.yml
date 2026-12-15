@@ -1,6 +1,14 @@
 name: Deploy Backend to Production
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'backend/**'
+      - 'docker-compose.yml'
+      - 'nginx/**'
+      - '.github/workflows/deploy.yml'
   push:
     branches:
       - main
@@ -42,21 +50,17 @@ jobs:
 
       - name: Generate Prisma Client
         working-directory: ./backend
-        run: npx prisma generate
+        run: pnpm exec prisma generate
 
-      - name: Lint
-        working-directory: ./backend
-        run: pnpm lint
-
-      - name: Type Check
-        working-directory: ./backend
-        run: pnpm build
+      - name: Check policy, schema, lint, types, API tests and build
+        run: bash scripts/verify.sh backend
 
   # ========================================
   # Docker 이미지 빌드 & 푸시
   # ========================================
   build:
     name: Build & Push Image
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     needs: test
     permissions:
@@ -108,10 +112,15 @@ jobs:
     name: Deploy to Server
     runs-on: ubuntu-latest
     needs: build
+    concurrency: teacher-shelter-production
     environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
@@ -120,9 +129,8 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ secrets.SERVER_PORT }}
-          debug: true
           script: |
-            cd /app
+            cd /app || exit 1
 
             # Git pull
             # 서버에서 파일을 직접 고치면 pull이 중단된다. 조용히 넘어가지 않고 배포를 실패시킨다.
@@ -140,7 +148,7 @@ jobs:
             docker compose run --rm --no-deps -T --name teacher-shelter-migrate backend node_modules/.bin/prisma migrate deploy </dev/null || exit 1
 
             # 백엔드 교체 (부팅하는 동안은 응답하지 못한다)
-            docker compose up -d --no-deps backend || exit 1
+            docker compose up -d --no-build --no-deps backend || exit 1
 
             # Cleanup old images
             docker image prune -f
@@ -156,4 +164,5 @@ jobs:
             # 새 설정을 만들어 검사를 통과하면 교체하고 reload한다 (무중단, backend IP도 다시 조회).
             docker compose exec -T nginx sh -c 'envsubst "\$DOMAIN" > /etc/nginx/nginx.conf.new && nginx -t -c /etc/nginx/nginx.conf.new && cp /etc/nginx/nginx.conf.new /etc/nginx/nginx.conf && nginx -s reload' < nginx/nginx.conf.template || exit 1
 
-            echo "Backend deployment completed successfully!"
+      - name: Check public API and database after Nginx reload
+        run: node scripts/check-production.mjs --api

@@ -2,3 +2,11 @@
 .DS_Store
 node_modules/
 .vercel
+
+# Pinned third-party skills installed locally by scripts/install-skills.sh
+/.agents/skills/gh-fix-ci/
+/.agents/skills/playwright/
+/.agents/skills/security-best-practices/
+/.agents/skills/systematic-debugging/
+/.agents/skills/test-driven-development/
+/.agents/skills/verification-before-completion/

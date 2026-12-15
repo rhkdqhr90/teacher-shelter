@@ -1,0 +1,3 @@
+interface:
+  display_name: "교사쉼터 테스트와 검증"
+  short_description: "교사쉼터의 회귀 테스트 작성, 실패 재현, 변경 범위에 맞는 로컬 검증과 CI 결과 해석에 사용한다."
