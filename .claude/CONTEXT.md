@@ -1,5 +1,7 @@
 # 교사쉼터 - 프로젝트 컨텍스트 (Phase 3용)
 
+> 초기 개발 기록입니다. 현재 기준은 [공통 지침](../AGENTS.md)과 [서비스 명세](../docs/SPEC.md)를 확인하세요.
+
 > 최종 수정: 2026-02-16 (Phase 2 완료)
 
 ---
@@ -88,7 +90,7 @@ teacher-shelter/
 | 코드 | 라벨 | 특징 |
 |------|------|------|
 | FREE | 자유게시판 | 일상 대화 |
-| ANONYMOUS | 익명고민 | 자동 익명 |
+| ANONYMOUS | 익명고민 | isAnonymous 값 확인 |
 | KNOWHOW | 노하우 | 경험/팁 공유 |
 | INFO | 정보공유 | 연수/정책/자료 |
 | LEGAL_QNA | 법률Q&A | 교권/법률 |
@@ -396,8 +398,9 @@ import { PostCategory, type CreatePostInput } from '../types';
 ```typescript
 // isAnonymous: true 일 때
 {
-  authorId: null,           // DB에 작성자 ID 저장 안함
-  ipHash: hashIp(ip),       // IP만 해시로 저장
+  authorId: null,           // 공개 작성자 관계 제거
+  anonymousAuthorId: userId, // 삭제 권한 확인용 내부 필드
+  ipHash: hashIp(ip),       // 공개 응답에서 제외
   author: null              // 응답에서 작성자 정보 없음
 }
 ```

@@ -1,0 +1,3 @@
+interface:
+  display_name: "교사쉼터 검색 노출"
+  short_description: "교사쉼터 공개 페이지의 메타데이터, 검색 노출, 사이트맵과 RSS를 수정하거나 검증할 때 사용한다."

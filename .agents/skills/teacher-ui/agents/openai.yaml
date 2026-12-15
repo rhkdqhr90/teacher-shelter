@@ -1,0 +1,3 @@
+interface:
+  display_name: "교사쉼터 화면 품질"
+  short_description: "교사쉼터 화면의 시각 디자인, 모바일 배치, 접근성이나 공용 컴포넌트를 변경할 때 사용한다."

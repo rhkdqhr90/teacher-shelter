@@ -1,0 +1,3 @@
+interface:
+  display_name: "교사쉼터 코드 리뷰"
+  short_description: "교사쉼터의 변경분 또는 PR 검토에서 동작 회귀, 권한, 데이터 호환성과 테스트 누락을 찾을 때 사용한다."

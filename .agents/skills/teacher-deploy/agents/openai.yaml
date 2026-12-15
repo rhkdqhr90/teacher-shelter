@@ -1,0 +1,3 @@
+interface:
+  display_name: "교사쉼터 배포 점검"
+  short_description: "Vercel 웹과 Docker API의 배포 준비 및 운영 상태를 점검합니다."
