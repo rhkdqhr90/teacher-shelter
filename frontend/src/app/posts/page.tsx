@@ -1,4 +1,5 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import { publicMetadata } from '@/lib/seo';
 import { PostsContent } from './posts-content';
 
 const CATEGORY_SEO: Record<string, { title: string; h1: string; description: string }> = {
@@ -50,17 +51,20 @@ const CATEGORY_SEO: Record<string, { title: string; h1: string; description: str
   TEACHER_DAYCARE: {
     title: '보육교사·어린이집교사 커뮤니티',
     h1: '보육교사·어린이집교사 커뮤니티',
-    description: '보육교사, 어린이집 교사를 위한 게시판. 어린이집 운영, 보육 노하우, 영유아 발달, 구인구직 정보를 나누세요.',
+    description:
+      '보육교사, 어린이집 교사를 위한 게시판. 어린이집 운영, 보육 노하우, 영유아 발달, 구인구직 정보를 나누세요.',
   },
   TEACHER_SPECIAL: {
     title: '특수교사 커뮤니티',
     h1: '특수교사 커뮤니티',
-    description: '특수교사를 위한 게시판. 특수학교·특수학급 교사들의 수업 노하우, IEP 작성, 장애학생 지도, 행정 고민을 나누세요.',
+    description:
+      '특수교사를 위한 게시판. 특수학교·특수학급 교사들의 수업 노하우, IEP 작성, 장애학생 지도, 행정 고민을 나누세요.',
   },
   TEACHER_KINDERGARTEN: {
     title: '유치원교사 커뮤니티',
     h1: '유치원교사 커뮤니티',
-    description: '유치원교사를 위한 게시판. 유아 교육 수업자료, 놀이 중심 교육, 학부모 상담, 유치원 행사 아이디어를 나누세요.',
+    description:
+      '유치원교사를 위한 게시판. 유아 교육 수업자료, 놀이 중심 교육, 학부모 상담, 유치원 행사 아이디어를 나누세요.',
   },
   LEGAL_QNA: {
     title: '교사 법률·권익 Q&A',
@@ -70,41 +74,35 @@ const CATEGORY_SEO: Record<string, { title: string; h1: string; description: str
 };
 
 interface PostsPageProps {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string | string[]; page?: string; q?: string }>;
+}
+
+function board(category?: string | string[]) {
+  const key = Array.isArray(category) ? category[0] : category;
+  return key && Object.hasOwn(CATEGORY_SEO, key) ? { ...CATEGORY_SEO[key], key } : null;
 }
 
 export async function generateMetadata({ searchParams }: PostsPageProps): Promise<Metadata> {
-  const { category } = await searchParams;
-  const seo = category ? CATEGORY_SEO[category] : null;
-
-  if (seo) {
-    return {
-      title: seo.title,
-      description: seo.description,
-      // 익명게시판은 개인정보·명예훼손 위험으로 noindex (개별 게시글과 동일 정책)
-      ...(category === 'ANONYMOUS' && { robots: { index: false, follow: false } }),
-      openGraph: {
-        title: `${seo.title} | 교사쉼터`,
-        description: seo.description,
-        type: 'website',
-      },
-    };
+  const { category, page, q } = await searchParams;
+  const seo = board(category);
+  const params = new URLSearchParams();
+  if (seo) params.set('category', seo.key);
+  if (page && /^\d+$/.test(page) && Number(page) > 1 && Number(page) <= 1000) {
+    params.set('page', String(Number(page)));
   }
-
-  return {
-    title: '교사 커뮤니티 게시판',
-    description: '특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 커뮤니티 게시판. 자유게시판, 정보공유, 노하우, 구인구직.',
-    openGraph: {
-      title: '교사 커뮤니티 게시판 | 교사쉼터',
-      description: '특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 커뮤니티 게시판.',
-      type: 'website',
-    },
-  };
+  const metadata = publicMetadata(
+    params.size ? `/posts?${params}` : '/posts',
+    seo?.title ?? '교사 커뮤니티 게시판',
+    seo?.description ??
+      '특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 자유게시판과 정보공유, 노하우, 구인구직 게시판입니다.',
+  );
+  if (seo?.key === 'ANONYMOUS') return { ...metadata, robots: { index: false, follow: false } };
+  return q ? { ...metadata, robots: { index: false, follow: true } } : metadata;
 }
 
 export default async function PostsPage({ searchParams }: PostsPageProps) {
   const { category } = await searchParams;
-  const seo = category ? CATEGORY_SEO[category] : null;
+  const seo = board(category);
 
   const h1 = seo?.h1 ?? '교사 커뮤니티 게시판';
   const description =
@@ -113,9 +111,9 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 
   return (
     <PostsContent>
-      <section className="mb-4 pb-3 border-b border-border" aria-label="게시판 소개">
-        <h1 className="text-lg font-semibold text-foreground">{h1}</h1>
-        <p className="text-sm text-muted-foreground mt-1">{description}</p>
+      <section className="border-border mb-4 border-b pb-3" aria-label="게시판 소개">
+        <h1 className="text-foreground text-lg font-semibold">{h1}</h1>
+        <p className="text-muted-foreground mt-1 text-sm">{description}</p>
       </section>
     </PostsContent>
   );

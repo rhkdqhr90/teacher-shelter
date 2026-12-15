@@ -1,11 +1,8 @@
-import { Metadata } from 'next';
-import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
+import Link from 'next/link';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: '개인정보처리방침',
-  description: '교사쉼터 개인정보처리방침',
-};
+export const metadata = publicMetadata('/privacy', '개인정보처리방침', '교사쉼터 개인정보처리방침');
 
 export default function PrivacyPage() {
   return (

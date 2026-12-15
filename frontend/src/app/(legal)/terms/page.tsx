@@ -1,11 +1,8 @@
-import { Metadata } from 'next';
-import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
+import Link from 'next/link';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: '이용약관',
-  description: '교사쉼터 서비스 이용약관',
-};
+export const metadata = publicMetadata('/terms', '이용약관', '교사쉼터 서비스 이용약관');
 
 export default function TermsPage() {
   return (

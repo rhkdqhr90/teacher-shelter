@@ -1,13 +1,9 @@
-import { Metadata } from 'next';
-import Link from 'next/link';
 import { HelpCircle, ChevronDown } from 'lucide-react';
+import Link from 'next/link';
 import { MainLayout } from '@/components/layout';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: '자주 묻는 질문',
-  description:
-    '교사쉼터 이용 방법, 회원가입, 교사 인증, 구인공고, 게시판 이용에 관한 자주 묻는 질문과 답변.',
-};
+export const metadata = publicMetadata('/faq', '자주 묻는 질문', '교사쉼터 이용 방법, 회원가입, 교사 인증, 구인공고, 게시판 이용에 관한 자주 묻는 질문과 답변.');
 
 const faqs = [
   {

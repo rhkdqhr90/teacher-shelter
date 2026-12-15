@@ -1,12 +1,9 @@
-import { Metadata } from 'next';
-import Link from 'next/link';
 import { ChevronLeft, Users, MessageSquare, Briefcase, Shield, Heart, BookOpen } from 'lucide-react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: '교사쉼터 소개',
-  description: '교사쉼터는 특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 커뮤니티입니다. 자유게시판, 구인구직, 수업자료, 노하우 공유.',
-};
+export const metadata = publicMetadata('/about', '교사쉼터 소개', '교사쉼터는 특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 커뮤니티입니다. 자유게시판, 구인구직, 수업자료, 노하우 공유.');
 
 const features = [
   {
