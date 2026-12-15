@@ -1,12 +1,13 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import { SITE_URL, publicMetadata } from '@/lib/seo';
 import { HomeContent } from './home-content';
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.teacherlounge.co.kr').trim();
-
 export const metadata: Metadata = {
-  title: { absolute: '교사쉼터 - 특수교사·보육교사·어린이집교사 커뮤니티' },
-  description:
-    '특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 커뮤니티. 자유게시판, 구인구직, 수업자료, 노하우 공유. 교사들의 고민과 정보를 나누는 교사쉼터.',
+  ...publicMetadata(
+    '/',
+    '교사쉼터 - 특수교사·보육교사·유치원교사 커뮤니티',
+    '특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 커뮤니티. 수업자료와 구인공고를 찾고, 교실에서 겪는 고민과 노하우를 나눠 보세요.',
+  ),
   keywords: [
     '교사',
     '교사쉼터',
@@ -22,9 +23,6 @@ export const metadata: Metadata = {
     '수업자료',
     '교사 고민',
   ],
-  alternates: {
-    canonical: SITE_URL,
-  },
 };
 
 // JSON-LD XSS 방어
@@ -68,7 +66,7 @@ export default async function HomePage() {
       {/* SSR 브랜드 섹션을 MainLayout 안 children으로 전달 — 서버에서 렌더링되어 크롤러가 읽고 사용자에게도 보임 */}
       <HomeContent>
         <section className="mb-4 pb-3 border-b border-border" aria-label="사이트 소개">
-          <h1 className="text-lg font-semibold text-foreground">교사쉼터 - 특수교사·보육교사·어린이집교사 커뮤니티</h1>
+          <h1 className="text-lg font-semibold text-foreground">교사쉼터 - 특수교사·보육교사·유치원교사 커뮤니티</h1>
           <p className="text-sm text-muted-foreground mt-1">
             특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 커뮤니티. 자유게시판, 구인구직, 수업자료, 노하우를 공유하세요.
           </p>

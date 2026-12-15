@@ -118,7 +118,7 @@ export function BoardList() {
     <div className="board-container">
       {/* Header with Write Button */}
       <div className="board-header">
-        <h1 className="board-title">{getCategoryLabel()}</h1>
+        <h2 className="board-title">{getCategoryLabel()}</h2>
         <Button asChild size="sm">
           <Link href={getWriteUrl()} className="flex items-center gap-1.5">
             <PenSquare className="w-4 h-4" />

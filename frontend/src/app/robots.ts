@@ -1,6 +1,5 @@
-import { MetadataRoute } from 'next';
-
-const BASE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.teacherlounge.co.kr').trim();
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,15 +7,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: [
-          '/api/',
-          '/admin/',
-          '/profile/',
-          '/login/callback',
-          '/_next/',
-        ],
+        disallow: ['/api/', '/admin/', '/profile/'],
       },
     ],
-    sitemap: `${BASE_URL}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

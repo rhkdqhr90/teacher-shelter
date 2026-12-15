@@ -26,6 +26,14 @@ export class AnnouncementsService {
   }
 
   async findOne(id: string) {
+    const announcement = await this.getById(id);
+    if (!announcement.isPublished) {
+      throw new NotFoundException('공지사항을 찾을 수 없습니다.');
+    }
+    return announcement;
+  }
+
+  private async getById(id: string) {
     const announcement = await this.prisma.announcement.findUnique({
       where: { id },
     });
@@ -38,7 +46,7 @@ export class AnnouncementsService {
   }
 
   async update(id: string, updateAnnouncementDto: UpdateAnnouncementDto) {
-    await this.findOne(id); // 존재 확인
+    await this.getById(id); // 존재 확인
 
     return this.prisma.announcement.update({
       where: { id },
@@ -47,7 +55,7 @@ export class AnnouncementsService {
   }
 
   async remove(id: string) {
-    await this.findOne(id); // 존재 확인
+    await this.getById(id); // 존재 확인
 
     return this.prisma.announcement.delete({
       where: { id },
@@ -55,7 +63,7 @@ export class AnnouncementsService {
   }
 
   async togglePin(id: string) {
-    const announcement = await this.findOne(id);
+    const announcement = await this.getById(id);
 
     return this.prisma.announcement.update({
       where: { id },
@@ -64,7 +72,7 @@ export class AnnouncementsService {
   }
 
   async togglePublish(id: string) {
-    const announcement = await this.findOne(id);
+    const announcement = await this.getById(id);
 
     return this.prisma.announcement.update({
       where: { id },

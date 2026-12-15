@@ -1,18 +1,13 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { Inter } from 'next/font/google';
+import { headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
+import { SITE_URL, rssTypes } from '@/lib/seo';
 import { Providers } from '@/providers';
 import '@/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
-
-// metadataBase: OG 이미지·canonical 등 상대경로를 절대 URL로 변환하는 기준점
-// 없으면 카카오/네이버 공유 미리보기 이미지가 깨짐
-// NEXT_PUBLIC_SITE_URL이 빈 문자열("")로 설정된 경우 new URL("")이 throw하므로
-// || 연산자로 빈 문자열도 fallback 처리 (빈 문자열은 falsy)
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.teacherlounge.co.kr').trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,11 +28,7 @@ export const metadata: Metadata = {
       ],
     },
   },
-  alternates: {
-    types: {
-      'application/rss+xml': '/feed.xml',
-    },
-  },
+  alternates: { types: rssTypes },
   openGraph: {
     type: 'website',
     locale: 'ko_KR',
@@ -53,16 +44,8 @@ export const metadata: Metadata = {
     description: '특수교사, 보육교사, 어린이집 교사, 유치원교사를 위한 커뮤니티. 고민을 나누고 정보를 공유하세요.',
     images: ['/og-default.png'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  // 로그인·개인 영역을 기본 제외하고 공개 페이지에서만 색인을 허용한다.
+  robots: { index: false, follow: false },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,4 +1,5 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import { publicMetadata } from '@/lib/seo';
 import { JobsContent } from './jobs-content';
 
 const JOB_SUB_CATEGORY_SEO: Record<string, { label: string; description: string }> = {
@@ -55,8 +56,11 @@ interface JobsPageProps {
 export async function generateMetadata({ searchParams }: JobsPageProps): Promise<Metadata> {
   const { jobSubCategory, region } = await searchParams;
 
-  const subCatSeo = jobSubCategory ? JOB_SUB_CATEGORY_SEO[jobSubCategory] : null;
-  const regionLabel = region ? REGION_SEO[region] : null;
+  const subCatSeo =
+    typeof jobSubCategory === 'string' && Object.hasOwn(JOB_SUB_CATEGORY_SEO, jobSubCategory)
+      ? JOB_SUB_CATEGORY_SEO[jobSubCategory]
+      : null;
+  const regionLabel = typeof region === 'string' && Object.hasOwn(REGION_SEO, region) ? REGION_SEO[region] : null;
 
   let title: string;
   let description: string;
@@ -76,22 +80,20 @@ export async function generateMetadata({ searchParams }: JobsPageProps): Promise
       '특수교사, 보육교사, 어린이집 교사, 유치원교사, 방문교사 구인공고. 교사·치료사 채용 정보를 교사쉼터에서 확인하세요.';
   }
 
-  return {
-    title,
-    description,
-    openGraph: {
-      title: `${title} | 교사쉼터`,
-      description,
-      type: 'website',
-    },
-  };
+  const params = new URLSearchParams();
+  if (subCatSeo && jobSubCategory) params.set('jobSubCategory', jobSubCategory);
+  if (regionLabel && region) params.set('region', region);
+  return publicMetadata(params.size ? `/jobs?${params}` : '/jobs', title, description);
 }
 
 export default async function JobsPage({ searchParams }: JobsPageProps) {
   const { jobSubCategory, region } = await searchParams;
 
-  const subCatSeo = jobSubCategory ? JOB_SUB_CATEGORY_SEO[jobSubCategory] : null;
-  const regionLabel = region ? REGION_SEO[region] : null;
+  const subCatSeo =
+    typeof jobSubCategory === 'string' && Object.hasOwn(JOB_SUB_CATEGORY_SEO, jobSubCategory)
+      ? JOB_SUB_CATEGORY_SEO[jobSubCategory]
+      : null;
+  const regionLabel = typeof region === 'string' && Object.hasOwn(REGION_SEO, region) ? REGION_SEO[region] : null;
 
   let h1: string;
   let description: string;
@@ -107,15 +109,14 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
     description = `${regionLabel} 지역 특수교사, 보육교사, 어린이집 교사, 유치원교사 채용 정보를 확인하세요.`;
   } else {
     h1 = '교사·치료사 구인공고';
-    description =
-      '특수교사, 보육교사, 어린이집 교사, 유치원교사, 방문교사 구인공고를 확인하세요.';
+    description = '특수교사, 보육교사, 어린이집 교사, 유치원교사, 방문교사 구인공고를 확인하세요.';
   }
 
   return (
     <JobsContent>
-      <section className="mb-4 pb-3 border-b border-border" aria-label="구인공고 소개">
-        <h1 className="text-lg font-semibold text-foreground">{h1}</h1>
-        <p className="text-sm text-muted-foreground mt-1">{description}</p>
+      <section className="border-border mb-4 border-b pb-3" aria-label="구인공고 소개">
+        <h1 className="text-foreground text-lg font-semibold">{h1}</h1>
+        <p className="text-muted-foreground mt-1 text-sm">{description}</p>
       </section>
     </JobsContent>
   );

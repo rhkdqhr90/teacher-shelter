@@ -83,9 +83,9 @@ export function HomeDashboard() {
 
       {/* Welcome Banner */}
       <section className="dashboard-banner">
-        <h1 className="dashboard-banner__title">
+        <h2 className="dashboard-banner__title">
           교사쉼터에 오신 것을 환영합니다 👋
-        </h1>
+        </h2>
         <p className="dashboard-banner__desc">
           특수교사, 보육교사를 위한 커뮤니티에서 고민을 나누고 정보를 공유하세요.
         </p>

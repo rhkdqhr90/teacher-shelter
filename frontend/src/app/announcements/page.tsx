@@ -1,11 +1,8 @@
-import { Metadata } from 'next';
-import { AnnouncementsContent } from './announcements-content';
 import { API_URL } from '@/lib/constants';
+import { publicMetadata } from '@/lib/seo';
+import { AnnouncementsContent } from './announcements-content';
 
-export const metadata: Metadata = {
-  title: '공지사항',
-  description: '교사쉼터 공지사항 및 서비스 업데이트 소식',
-};
+export const metadata = publicMetadata('/announcements', '공지사항', '교사쉼터 공지사항 및 서비스 업데이트 소식');
 
 interface Announcement {
   id: string;
