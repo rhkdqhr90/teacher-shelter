@@ -47,3 +47,38 @@ test('비회원이 글쓰기를 열면 로그인 화면으로 이동하고 원�
   await expect(page.getByPlaceholder('이메일을 입력하세요')).toBeVisible();
   await expect(page.locator('input[type="password"]')).toBeVisible();
 });
+
+test('교사별 예시를 키보드로 열고 채용 필터와 질문 게시판을 유지한다', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ colorScheme: isMobile ? 'dark' : 'light' });
+  const board = '/posts?category=TEACHER_SPECIAL';
+  await page.goto(board);
+  const guide = page.getByRole('region', { name: '교사별 길잡이' });
+  await expect(page.getByText('아직 게시글이 없어요')).toBeVisible();
+  const summary = guide.locator('summary');
+  await summary.focus();
+  await summary.press('Enter');
+  await expect(guide.getByText(/미술 시간에/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await guide.getByRole('link', { name: '특수교사 채용' }).click();
+  await expect(page).toHaveURL(/\/jobs\?jobSubCategory=SPECIAL_ED$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/posts\?category=TEACHER_SPECIAL$/);
+  const question = guide.getByRole('link', { name: '이 게시판에 질문하기' });
+  if (!(await question.isVisible())) await summary.click();
+  await question.click();
+  await expect(page).toHaveURL(/\/login\?/);
+  expect(new URL(page.url()).searchParams.get('redirect')).toBe('/posts/new?category=TEACHER_SPECIAL');
+});
+
+test('로그인 복귀 주소에 허용되지 않은 쿼리를 전달하지 않는다', async ({ request }) => {
+  for (const [query, expected] of [
+    ['category=TEACHER_DAYCARE&extra=abc', '/posts/new?category=TEACHER_DAYCARE'],
+    ['category=UNKNOWN', '/posts/new'],
+    ['category=TEACHER_SPECIAL%26extra%3Dabc', '/posts/new'],
+  ] as const) {
+    const response = await request.get('/posts/new?' + query, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(new URL(response.headers().location!, response.url()).searchParams.get('redirect')).toBe(expected);
+  }
+});
