@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isTeacherBoard } from '@/lib/teacher-boards';
 
 /**
  * 미들웨어: 보안 헤더 + 인증 라우트 보호
@@ -27,7 +28,11 @@ export function middleware(request: NextRequest) {
     const refreshToken = request.cookies.get('refreshToken');
     if (!refreshToken) {
       const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
+      const category = request.nextUrl.searchParams.get('category');
+      const destination = pathname === '/posts/new' && category && isTeacherBoard(category)
+        ? `${pathname}?category=${category}`
+        : pathname;
+      loginUrl.searchParams.set('redirect', destination);
       return NextResponse.redirect(loginUrl);
     }
   }

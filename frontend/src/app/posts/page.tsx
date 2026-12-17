@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
+import { isTeacherBoard } from '@/lib/teacher-boards';
 import { PostsContent } from './posts-content';
+import { TeacherGuide } from './teacher-guide';
 
 const CATEGORY_SEO: Record<string, { title: string; h1: string; description: string }> = {
   FREE: {
@@ -49,22 +51,22 @@ const CATEGORY_SEO: Record<string, { title: string; h1: string; description: str
     description: '어려운 학부모 상담, 민원 대처법, 학부모 소통 노하우를 나누는 게시판.',
   },
   TEACHER_DAYCARE: {
-    title: '보육교사·어린이집교사 커뮤니티',
-    h1: '보육교사·어린이집교사 커뮤니티',
+    title: '보육교사 커뮤니티 · 어린이집 알림장과 부모 상담',
+    h1: '보육교사 커뮤니티',
     description:
-      '보육교사, 어린이집 교사를 위한 게시판. 어린이집 운영, 보육 노하우, 영유아 발달, 구인구직 정보를 나누세요.',
+      '어린이집 선생님들과 알림장 작성법, 신입 원아 적응과 부모 상담 경험을 나눠 보세요. 알림장 예시와 보육교사 채용 정보도 확인할 수 있어요.',
   },
   TEACHER_SPECIAL: {
-    title: '특수교사 커뮤니티',
+    title: '특수교사 커뮤니티 · IEP 작성과 통합교육',
     h1: '특수교사 커뮤니티',
     description:
-      '특수교사를 위한 게시판. 특수학교·특수학급 교사들의 수업 노하우, IEP 작성, 장애학생 지도, 행정 고민을 나누세요.',
+      '특수학교와 특수학급 선생님들이 개별화교육계획(IEP) 목표 작성, 통합학급 협력 수업과 관찰 기록 방법을 나누는 곳입니다.',
   },
   TEACHER_KINDERGARTEN: {
-    title: '유치원교사 커뮤니티',
+    title: '유치원교사 커뮤니티 · 놀이 관찰 기록과 누리과정',
     h1: '유치원교사 커뮤니티',
     description:
-      '유치원교사를 위한 게시판. 유아 교육 수업자료, 놀이 중심 교육, 학부모 상담, 유치원 행사 아이디어를 나누세요.',
+      '유치원 선생님들과 놀이 관찰 기록을 쓰는 법과 누리과정 수업 아이디어를 나눠 보세요. 놀이 기록 예시와 유치원 채용 정보도 살펴보세요.',
   },
   LEGAL_QNA: {
     title: '교사 법률·권익 Q&A',
@@ -101,7 +103,7 @@ export async function generateMetadata({ searchParams }: PostsPageProps): Promis
 }
 
 export default async function PostsPage({ searchParams }: PostsPageProps) {
-  const { category } = await searchParams;
+  const { category, page, q } = await searchParams;
   const seo = board(category);
 
   const h1 = seo?.h1 ?? '교사 커뮤니티 게시판';
@@ -114,6 +116,9 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
       <section className="border-border mb-4 border-b pb-3" aria-label="게시판 소개">
         <h1 className="text-foreground text-lg font-semibold">{h1}</h1>
         <p className="text-muted-foreground mt-1 text-sm">{description}</p>
+        {seo && isTeacherBoard(seo.key) && !q && (!page || page === '1') && (
+          <TeacherGuide category={seo.key} />
+        )}
       </section>
     </PostsContent>
   );

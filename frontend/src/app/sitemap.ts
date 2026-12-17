@@ -1,14 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { API_URL } from '@/lib/constants';
 import { SITE_URL, isPublicPost, validEntry } from '@/lib/seo';
+import { teacherBoards } from '@/lib/teacher-boards';
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 100;
 const paths = [
   '/', '/about', '/faq', '/announcements', '/posts', '/jobs', '/materials',
-  '/posts?category=TEACHER_KINDERGARTEN',
-  '/posts?category=TEACHER_SPECIAL',
-  '/posts?category=TEACHER_DAYCARE',
+  ...teacherBoards.map((category) => `/posts?category=${category}`),
 ];
 
 type Entry = { id: string; createdAt: string; updatedAt?: string };
